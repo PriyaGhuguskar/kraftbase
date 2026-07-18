@@ -54,10 +54,12 @@ If you don't have Docker, point `DATABASE_URL` at any Postgres 14+ instance.
 ### Tests
 
 ```bash
-# One-time: create the test database
-docker exec bitshift-db psql -U bitshift -d postgres -c "CREATE DATABASE bitshift_test;"
 npm test
 ```
+
+The test database is created and migrated automatically before the suite runs.
+It is a separate database from your development one, because the first thing
+the integration tests do is truncate every table.
 
 50 tests. Unit tests cover the trigger rules and decimal arithmetic; integration
 tests run against a real Postgres and cover auth, the order lifecycle, fund

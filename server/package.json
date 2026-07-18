@@ -12,7 +12,9 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "node --env-file=../.env prisma/seed.js",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "pretest": "node tests/prepare-db.js",
+    "db:migrate:test": "node tests/prepare-db.js"
   },
   "dependencies": {
     "@prisma/client": "^6.1.0",

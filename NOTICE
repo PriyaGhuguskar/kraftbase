@@ -1,0 +1,21 @@
+Bitshift uses the following third-party software.
+
+---
+
+TradingView Lightweight Charts™
+Copyright (c) 2025 TradingView, Inc. https://www.tradingview.com/
+
+Licensed under the Apache License, Version 2.0. You may obtain a copy of the
+license at http://www.apache.org/licenses/LICENSE-2.0
+
+The Lightweight Charts licence requires that this attribution notice, and a
+link to https://www.tradingview.com/, appear somewhere available to users of
+the application. Both are present in the price chart panel footer, which is why
+the library's built-in attribution logo is disabled in
+web/src/components/PriceChart.jsx.
+
+---
+
+Market data is provided by Binance (https://www.binance.com) via their public
+market data streams. Bitshift is an unaffiliated simulator: no orders are ever
+routed to Binance or any other venue, and all balances are fictional.

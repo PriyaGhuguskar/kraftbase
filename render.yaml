@@ -1,0 +1,33 @@
+# Render blueprint: one web service plus a Postgres instance.
+# Deploy with: render blueprint launch  (or connect the repo in the dashboard)
+services:
+  - type: web
+    name: bitshift
+    runtime: docker
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bitshift-db
+          property: connectionString
+      # Generated once by Render and then held steady — rotating these would
+      # sign every user out.
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: SIGNUP_BONUS_USDT
+        value: 100000
+      # Same-origin in production, so this is only a fallback for local use.
+      - key: CORS_ORIGIN
+        value: https://bitshift.onrender.com
+
+databases:
+  - name: bitshift-db
+    plan: basic-256mb
+    postgresMajorVersion: "16"

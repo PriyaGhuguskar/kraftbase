@@ -27,6 +27,9 @@ export class ApiError extends Error {
   }
 }
 
+// Endpoints where a 401 is the answer, not a session problem.
+const AUTH_PATHS = new Set(['/auth/login', '/auth/register', '/auth/refresh']);
+
 let refreshing = null;
 
 async function refreshAccessToken() {
@@ -58,7 +61,10 @@ async function request(path, { method = 'GET', body, retry = true } = {}) {
     ...(body ? { body: JSON.stringify(body) } : {}),
   });
 
-  if (res.status === 401 && retry) {
+  // A 401 from the auth endpoints themselves means bad credentials, not an
+  // expired session — refreshing would be pointless and would replace the
+  // server's "Incorrect email or password" with a misleading session message.
+  if (res.status === 401 && retry && !AUTH_PATHS.has(path)) {
     try {
       await refreshAccessToken();
       return request(path, { method, body, retry: false });

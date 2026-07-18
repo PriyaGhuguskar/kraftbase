@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-ink text-text font-display antialiased;
+    /* Faint vertical rules, like ledger paper under the numbers. */
+    background-image: linear-gradient(rgba(37, 45, 60, 0.35) 1px, transparent 1px);
+    background-size: 100% 64px;
+  }
+
+  /* Every numeral in the app is tabular, so columns of prices never jitter as
+     digits change. This is the single most important type decision here. */
+  .num {
+    @apply font-mono;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ember ring-offset-2 ring-offset-ink;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-line rounded-full border-2 border-solid border-transparent bg-clip-content;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    @apply font-mono text-2xs uppercase tracking-[0.14em] text-muted;
+  }
+
+  .panel {
+    @apply border border-line bg-surface;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 border px-4 py-2.5 text-sm font-semibold
+           transition-colors disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-primary {
+    @apply border-ember bg-ember text-ink hover:bg-ember/85;
+  }
+  .btn-ghost {
+    @apply border-line bg-transparent text-text hover:border-muted hover:bg-raised;
+  }
+  .btn-buy {
+    @apply border-up bg-up text-ink hover:bg-up/85;
+  }
+  .btn-sell {
+    @apply border-down bg-down text-ink hover:bg-down/85;
+  }
+
+  .field {
+    @apply w-full border border-line bg-ink px-3 py-2.5 text-sm text-text
+           placeholder:text-muted/60 focus:border-ember focus:outline-none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

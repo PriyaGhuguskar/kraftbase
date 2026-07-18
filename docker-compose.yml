@@ -1,0 +1,25 @@
+# Local development database.
+#
+# Published on 55432 rather than 5432 so it doesn't collide with a Postgres you
+# may already be running. If you'd rather use the standard port, change the
+# mapping here and the port in your .env to match.
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: bitshift-db
+    environment:
+      POSTGRES_USER: bitshift
+      POSTGRES_PASSWORD: bitshift
+      POSTGRES_DB: bitshift
+    ports:
+      - "55432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bitshift"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:

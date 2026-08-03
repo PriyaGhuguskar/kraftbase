@@ -1,20 +1,25 @@
 # Render blueprint: one Docker web service (API + built SPA) plus Postgres.
+# Both on Render's FREE plan — no card required.
 #
 # Deploy: push to GitHub, then in the Render dashboard choose "New +" →
 # "Blueprint" and point it at this repo. Render reads this file and provisions
 # both the service and the database, wiring DATABASE_URL between them.
 #
-# Plan note: this app keeps a *persistent* WebSocket open to Binance and runs
-# the order watcher on a loop, so it must stay awake. Render's free tier spins a
-# service down after ~15 min of no traffic, which would drop the feed until the
-# next visitor wakes it. `starter` stays always-on — the right fit here. Switch
-# both plans to `free` if you're fine with cold starts for a short-lived demo.
+# Free-tier caveats, and how this app handles them:
+#  - A free web service sleeps after ~15 min with no traffic. On wake it cold-
+#    starts (~50s) and the Binance feed reconnects on its own (the reconnect
+#    logic is built in). To avoid cold starts entirely, point a free uptime
+#    pinger (UptimeRobot, cron-job.org) at /health every ~10 min — that keeps
+#    the service awake, so the feed and order watcher stay always-on for free.
+#  - A free Postgres database is removed after 30 days. Fine for a review; if you
+#    need it to last, swap DATABASE_URL for a free Neon/Supabase database, which
+#    doesn't expire.
 services:
   - type: web
     name: kraftbase
     runtime: docker
     dockerfilePath: ./Dockerfile
-    plan: starter
+    plan: free
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV
@@ -43,5 +48,5 @@ services:
 
 databases:
   - name: kraftbase-db
-    plan: basic-256mb
+    plan: free
     postgresMajorVersion: "16"

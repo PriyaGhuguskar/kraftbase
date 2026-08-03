@@ -39,5 +39,8 @@ USER node
 
 EXPOSE 4000
 
-# Migrations run at boot so a fresh database is usable without a manual step.
-CMD ["sh", "-c", "npx prisma migrate deploy --schema server/prisma/schema.prisma && node server/src/index.js"]
+# At boot: apply migrations, seed the demo account (idempotent — safe on every
+# restart), then start. Seeding is best-effort so a hiccup can't crash-loop the
+# service. Render injects DATABASE_URL and the JWT secrets as real env vars, so
+# no .env file is needed here.
+CMD ["sh", "-c", "npx prisma migrate deploy --schema server/prisma/schema.prisma && (node server/prisma/seed.js || echo 'seed skipped') && node server/src/index.js"]

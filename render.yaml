@@ -1,33 +1,47 @@
-# Render blueprint: one web service plus a Postgres instance.
-# Deploy with: render blueprint launch  (or connect the repo in the dashboard)
+# Render blueprint: one Docker web service (API + built SPA) plus Postgres.
+#
+# Deploy: push to GitHub, then in the Render dashboard choose "New +" →
+# "Blueprint" and point it at this repo. Render reads this file and provisions
+# both the service and the database, wiring DATABASE_URL between them.
+#
+# Plan note: this app keeps a *persistent* WebSocket open to Binance and runs
+# the order watcher on a loop, so it must stay awake. Render's free tier spins a
+# service down after ~15 min of no traffic, which would drop the feed until the
+# next visitor wakes it. `starter` stays always-on — the right fit here. Switch
+# both plans to `free` if you're fine with cold starts for a short-lived demo.
 services:
   - type: web
-    name: bitshift
+    name: kraftbase
     runtime: docker
+    dockerfilePath: ./Dockerfile
     plan: starter
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV
         value: production
+      # The app listens on $PORT; keep this in step with EXPOSE in the Dockerfile.
       - key: PORT
         value: 4000
       - key: DATABASE_URL
         fromDatabase:
-          name: bitshift-db
+          name: kraftbase-db
           property: connectionString
       # Generated once by Render and then held steady — rotating these would
-      # sign every user out.
+      # invalidate every session.
       - key: JWT_ACCESS_SECRET
         generateValue: true
       - key: JWT_REFRESH_SECRET
         generateValue: true
       - key: SIGNUP_BONUS_USDT
         value: 100000
-      # Same-origin in production, so this is only a fallback for local use.
+      # The API serves the SPA from the same origin, so browser requests are
+      # same-origin and CORS never actually gates them. This only matters if you
+      # later host the frontend separately — set it to that frontend's URL then.
+      # Update to your real service URL once Render assigns it.
       - key: CORS_ORIGIN
-        value: https://bitshift.onrender.com
+        value: https://kraftbase.onrender.com
 
 databases:
-  - name: bitshift-db
+  - name: kraftbase-db
     plan: basic-256mb
     postgresMajorVersion: "16"
